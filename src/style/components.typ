@@ -33,7 +33,7 @@
     box(
       fill: theme.colors.tag-fill,
       radius: 2pt,
-      inset: (x: 4pt, y: 1.5pt),
+      inset: (x: 4pt, y: 2pt),
       text(size: theme.sizes.small, fill: theme.colors.accent, item),
     )
     h(3pt)

@@ -1,22 +1,41 @@
+#import "../formatter.typ": formatter
 #import "components.typ": *
 
-#let render-header(person, contacts, theme) = {
+#let _one(source, kind, lang) = resolve-item(
+  source,
+  kind,
+  current-data(),
+  lang: lang,
+)
+#let _many(sources, kind, lang) = resolve-items(
+  sources,
+  kind,
+  current-data(),
+  lang: lang,
+)
+
+#let render-identity = formatter((person, (theme,)) => {
   text(size: theme.sizes.name, weight: "bold", person.name)
   v(2pt)
   text(size: theme.sizes.headline, fill: theme.colors.accent, person.headline)
+})
+
+#let render-contacts = formatter((contacts, (theme,)) => {
   v(4pt)
   contact-row(contacts, theme)
-}
+})
 
-#let render-summary(summary, theme) = {
-  if type(summary) == array { bullet-points(summary) } else { summary }
-}
+#let render-heading = formatter((heading, (theme,)) => section-heading(heading.title, theme))
 
-#let render-education(items, theme) = {
+#let render-summaries = formatter((summary, (theme,)) => bullet-points(summary.body))
+
+#let render-education = formatter((items, (theme,)) => {
   for item in items {
     item-block(
       {
         entry-heading(item.institution, theme, meta: item.period)
+        v(1pt)
+        item.department
         v(1pt)
         item.degree + [ · ] + item.major
         let details = maybe(item, "details", default: ())
@@ -31,9 +50,9 @@
       theme,
     )
   }
-}
+})
 
-#let render-experience(items, theme) = {
+#let render-experience = formatter((items, (theme,)) => {
   for item in items {
     item-block(
       {
@@ -50,9 +69,9 @@
       theme,
     )
   }
-}
+})
 
-#let render-projects(items, theme) = {
+#let render-projects = formatter((items, (theme,)) => {
   for item in items {
     item-block(
       {
@@ -77,9 +96,9 @@
       theme,
     )
   }
-}
+})
 
-#let render-research(items, theme) = {
+#let render-research = formatter((items, (theme,)) => {
   for item in items {
     item-block(
       {
@@ -94,16 +113,19 @@
       theme,
     )
   }
-}
+})
 
-#let render-publications(items, theme) = {
+
+#let render-publications = formatter((items, (theme,)) => {
   for item in items {
     item-block(
       {
-        entry-heading(item.title, theme, meta: maybe(item, "date"), url: maybe(
-          item,
-          "url",
-        ))
+        entry-heading(
+          item.title,
+          theme,
+          meta: maybe(item, "date"),
+          url: maybe(item, "url"),
+        )
         v(1pt)
         text(size: theme.sizes.small, fill: theme.colors.muted, item.venue)
         let authors = maybe(item, "authors")
@@ -115,9 +137,9 @@
       theme,
     )
   }
-}
+})
 
-#let render-skills(items, theme) = {
+#let render-skills = formatter((items, (theme,)) => {
   for item in items {
     grid(
       columns: (25%, 1fr),
@@ -126,9 +148,9 @@
     )
     v(theme.spacing.compact)
   }
-}
+})
 
-#let render-languages(items, theme) = {
+#let render-languages = formatter((items, (theme,)) => {
   for item in items {
     grid(
       columns: (25%, 1fr),
@@ -142,9 +164,9 @@
     )
     v(theme.spacing.compact)
   }
-}
+})
 
-#let render-traits(items, theme) = {
+#let render-traits = formatter((items, (theme,)) => {
   for item in items {
     grid(
       columns: (25%, 1fr),
@@ -156,4 +178,4 @@
     )
     v(theme.spacing.compact)
   }
-}
+})

@@ -1,5 +1,3 @@
-// Central design tokens. Components receive a theme explicitly, so this file
-// remains the only place that defines visual constants.
 #let default-theme = (
   colors: (
     ink: rgb("20242b"),
@@ -29,25 +27,3 @@
     margin: (top: 13mm, bottom: 13mm, left: 16mm, right: 16mm),
   ),
 )
-
-// Shallow overrides plus nested merging for every token group.
-#let with-theme(overrides) = {
-  let colors = (:..default-theme.colors, ..overrides.at("colors", default: (:)))
-  let fonts = (:..default-theme.fonts, ..overrides.at("fonts", default: (:)))
-  let sizes = (:..default-theme.sizes, ..overrides.at("sizes", default: (:)))
-  let spacing = (:
-    ..default-theme.spacing,
-    ..overrides.at("spacing", default: (:)),
-  )
-  let page = (:..default-theme.page, ..overrides.at("page", default: (:)))
-
-  (
-    ..default-theme,
-    ..overrides,
-    colors: colors,
-    fonts: fonts,
-    sizes: sizes,
-    spacing: spacing,
-    page: page,
-  )
-}
