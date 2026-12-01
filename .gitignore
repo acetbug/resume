@@ -3,3 +3,4 @@ data/
 resumes/
 *.pdf
 typst-resume-zh-cn/
+.DS_Store
