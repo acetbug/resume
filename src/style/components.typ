@@ -1,5 +1,3 @@
-#let maybe(record, key, default: none) = record.at(key, default: default)
-
 #let section-heading(title, theme) = {
   v(theme.spacing.section)
   grid(
@@ -22,7 +20,7 @@
   items
     .map(item => {
       let value = item.value
-      let url = maybe(item, "url")
+      let url = item.at("url", default: none)
       if url == none { value } else { link(url, value) }
     })
     .join(h(6pt) + [·] + h(6pt))
@@ -33,7 +31,7 @@
     box(
       fill: theme.colors.tag-fill,
       radius: 2pt,
-      inset: (x: 4pt, y: 2pt),
+      inset: (x: 5pt, y: 3pt),
       text(size: theme.sizes.small, fill: theme.colors.accent, item),
     )
     h(3pt)
@@ -41,6 +39,7 @@
 }
 
 #let entry-heading(title, theme, meta: none, url: none) = {
+  let title = text(size: theme.sizes.heading, title)
   grid(
     columns: (1fr, auto),
     column-gutter: 8pt,
@@ -53,11 +52,10 @@
   )
 }
 
-#let bullet-points(items) = {
+#let bullet-points(items, theme) = {
   if items.len() > 0 { list(..items) }
 }
 
 #let item-block(body, theme) = {
   block(width: 100%, breakable: false, body)
-  v(theme.spacing.item)
 }

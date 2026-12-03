@@ -1,48 +1,67 @@
-#import "../formatter.typ": get-formatter
-#import "../data.typ": get-data
+#import "../state.typ": with-ctx
 
-#let default-theme = (
-  colors: (
-    ink: rgb("20242b"),
-    muted: rgb("667085"),
-    accent: rgb("176b58"),
-    rule: rgb("d7dce2"),
-    tag-fill: rgb("eef5f2"),
+// Adapt named cfg overrides to the positional body passed by a show rule.
+#let _setter(cfg, apply) = {
+  let configured = with-ctx(cfg)(apply)
+  (body, ..overrides) => configured(body: body, ..overrides)
+}
+
+#let resume-page = _setter(
+  ctx => (
+    page: ctx.theme.page,
   ),
-  fonts: (
-    body: ("Helvetica Neue", "PingFang SC"),
-    mono: ("Menlo",),
-  ),
-  sizes: (
-    body: 9.4pt,
-    name: 24pt,
-    headline: 10.5pt,
-    section: 11.5pt,
-    small: 8.3pt,
-  ),
-  spacing: (
-    section: 10pt,
-    item: 6pt,
-    compact: 3pt,
-  ),
-  page: (
-    paper: "a4",
-    margin: (top: 13mm, bottom: 13mm, left: 16mm, right: 16mm),
-  ),
+  cfg => {
+    set page(..cfg.page)
+    cfg.body
+  },
 )
 
-#let resume-document(body) = {
-  let formatter = get-formatter
-  let data = get-data
-  set page(paper: formatter.theme.page.paper, margin: formatter.theme.page.margin)
-  set text(
-    font: formatter.theme.fonts.body,
-    size: formatter.theme.sizes.body,
-    fill: formatter.theme.colors.ink,
-    lang: data.lang,
-  )
-  show raw: set text(font: formatter.theme.fonts.mono)
-  set par(justify: false, leading: 0.54em)
-  set list(indent: 1em, body-indent: 0.5em, spacing: 0.22em, marker: [•])
-  body
+#let resume-text = _setter(
+  ctx => (
+    text: (
+      font: ctx.theme.fonts.body,
+      size: ctx.theme.sizes.body,
+      fill: ctx.theme.colors.ink,
+      lang: ctx.lang,
+    ),
+    mono-font: ctx.theme.fonts.mono,
+  ),
+  cfg => {
+    set text(..cfg.text)
+    show raw: set text(font: cfg.mono-font)
+    cfg.body
+  },
+)
+
+#let resume-paragraph = _setter(
+  ctx => (
+    paragraph: ctx.theme.paragraph,
+  ),
+  cfg => {
+    set par(..cfg.paragraph)
+    cfg.body
+  },
+)
+
+#let resume-list = _setter(
+  ctx => (
+    list: ctx.theme.list,
+  ),
+  cfg => {
+    set list(..cfg.list)
+    cfg.body
+  },
+)
+
+// Apply the first setter outermost, in the same order as successive show rules.
+#let compose-settings(..setters) = {
+  let inner-first = setters.pos().rev()
+  body => inner-first.fold(body, (body, setter) => setter(body))
 }
+
+#let resume-settings = compose-settings(
+  resume-page,
+  resume-text,
+  resume-paragraph,
+  resume-list,
+)
